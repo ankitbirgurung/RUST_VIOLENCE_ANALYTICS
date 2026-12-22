@@ -143,7 +143,11 @@ impl TemporalClassifier {
 
         // Ensure input is [1, seq_len, feature_h, feature_w]
         let input_shape = feature_sequence.shape().to_vec();
-        let input_value = Tensor::from_array((input_shape, feature_sequence.into_raw_vec_and_offset().0))?;
+        println!("[TemporalClassifier][DEBUG] Input shape: {:?}", input_shape);
+        // Ensure data is contiguous and in correct format
+        let data = feature_sequence.into_raw_vec_and_offset().0;
+        println!("[TemporalClassifier][DEBUG] Input data len: {}", data.len());
+        let input_value = Tensor::from_array((input_shape, data))?;
 
         let inputs = ort::inputs![self.input_name.as_str() => &input_value];
         let outputs = self.session.run(inputs)
